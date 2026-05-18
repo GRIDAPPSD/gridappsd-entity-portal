@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="description" content="GridAPPSD Entity Registration Portal" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridAPPSD Entity Registration Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    header {
+      background-color: white;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      padding: 0;
+      margin-bottom: 40px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .header-top {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      padding: 30px 20px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .logo-section { display: flex; align-items: center; gap: 15px; }
+    .logo {
+      width: 70px; height: 70px; background: white; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      overflow: hidden; flex-shrink: 0;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+    .header-text h1 { font-size: 28px; font-weight: 700; margin-bottom: 5px; letter-spacing: 0.5px; }
+
+    .main-container { max-width: 900px; margin: 0 auto; }
+    .container {
+      background-color: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 20px;
+      color: #1e3c72;
+      margin-top: 30px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid #2a5298;
+      font-weight: 600;
+    }
+    h2:first-child { margin-top: 0; }
+    h3 {
+      font-size: 16px;
+      color: #2a5298;
+      margin-top: 20px;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .form-group { margin-bottom: 20px; }
+    label {
+      display: block; margin-bottom: 8px; font-weight: 600; color: #1e3c72;
+      font-size: 14px; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e9ecef;
+      border-radius: 6px;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      background-color: #f8f9fa;
+      color: #333;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #2a5298;
+      box-shadow: 0 0 8px rgba(42, 82, 152, 0.2);
+      background-color: white;
+    }
+    textarea { resize: vertical; font-family: 'Monaco','Courier New', monospace; font-size: 12px; }
+    .big-textarea { height: 220px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .button-group {
+      display: flex; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e9ecef;
+    }
+    button {
+      flex: 1;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    #publishBtn { background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%); color: white; }
+    #closeBtn { background-color: #6c757d; color: white; }
+    #submitNegotiationBtn { background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%); color: white; }
+    #sendRequestBtn { background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%); color: white; }
+    #sendSetpointBtn { background: linear-gradient(135deg, #ff9800 0%, #e67e00 100%); color: white; }
+
+    .small-btn {
+      flex: auto;
+      padding: 8px 16px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .status {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: 6px;
+      display: none;
+      border-left: 5px solid;
+      font-weight: 500;
+    }
+    .status.success { background-color: #d4edda; color: #155724; border-left-color: #28a745; display: block; }
+    .status.error { background-color: #f8d7da; color: #721c24; border-left-color: #dc3545; display: block; }
+    .status.info { background-color: #d1ecf1; color: #0c5460; border-left-color: #17a2b8; display: block; }
+
+    .info-box {
+      background-color: #f8f9fa;
+      border-left: 4px solid #2a5298;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 25px;
+      font-size: 13px;
+      color: #495057;
+      line-height: 1.6;
+    }
+
+    .negotiation-section { display: none; }
+    .negotiation-section.active { display: block; }
+
+    .endpoint-section { display: none; }
+    .endpoint-section.active { display: block; }
+
+    .access-item {
+      background-color: #f8f9fa;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      border-left: 3px solid #2a5298;
+    }
+    .access-item.write-access { border-left-color: #dc3545; }
+    .access-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .access-item-header strong { color: #1e3c72; }
+    .remove-btn {
+      background-color: #dc3545;
+      color: white;
+      padding: 6px 12px;
+      font-size: 12px;
+      flex: none !important;
+      gap: 5px;
+    }
+
+    pre {
+      margin-top: 12px;
+      background: #0b1020;
+      color: #e9eefc;
+      padding: 12px;
+      border-radius: 6px;
+      overflow: auto;
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 768px) {
+      .form-row { grid-template-columns: 1fr; }
+      .header-top { flex-direction: column; text-align: center; }
+      .button-group { flex-direction: column; }
+      button { width: 100%; }
+      .container { padding: 24px; }
+      h2 { font-size: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="header-top">
+    <div class="logo-section">
+      <div class="logo">
+        <img src="https://avatars.githubusercontent.com/u/23344981?s=200&v=4" alt="GridAPPSD Logo" />
+      </div>
+      <div class="header-text">
+        <h1>GridAPPSD Entity Portal</h1>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main-container">
+  <div class="container">
+    <div class="info-box">
+      <strong><i class="fas fa-shield-alt"></i> Secure Registration</strong><br />
+      Register → Negotiate access → Endpoint connection UI appears after negotiation is approved.
+    </div>
+
+    <!-- REGISTRATION SECTION -->
+    <div id="registrationSection">
+      <h2><i class="fas fa-info-circle"></i> Entity Information</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="entityId"><i class="fas fa-tag"></i> Entity ID</label>
+          <input type="text" id="entityId" placeholder="DERA_External" />
+        </div>
+
+        <div class="form-group">
+          <label for="entityType"><i class="fas fa-cube"></i> Entity Type</label>
+          <select id="entityType">
+            <option value="">-- Select Entity Type --</option>
+            <option value="DERA">DERA</option>
+            <option value="DSO">DSO</option>
+            <option value="DERO">DERO</option>
+            <option value="TSO">TSO</option>
+            <option value="ISO">ISO</option>
+            <option value="RTO">RTO</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="metadata"><i class="fas fa-database"></i> Metadata (JSON, Optional)</label>
+        <textarea id="metadata" placeholder='{"location":"grid-zone-1"}'></textarea>
+      </div>
+
+      <div class="button-group">
+        <button id="publishBtn" onclick="publishMessage()">
+          <i class="fas fa-paper-plane"></i> Publish Register Message
+        </button>
+        <button id="closeBtn" onclick="closeConnection()" disabled>
+          <i class="fas fa-plug"></i> Disconnect
+        </button>
+      </div>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <!-- NEGOTIATION REQUEST FORM -->
+    <div id="negotiationSection" class="negotiation-section">
+      <h2><i class="fas fa-handshake"></i> Negotiation Request</h2>
+
+      <div class="form-group">
+        <label><i class="fas fa-key"></i> Session ID</label>
+        <input type="text" id="sessionId" readonly style="background-color:#e9ecef; cursor:not-allowed;" />
+      </div>
+
+      <h3><i class="fas fa-arrow-down"></i> Requested Read Access</h3>
+      <div id="readAccessList"></div>
+      <button type="button" class="small-btn" onclick="addReadAccessObject()">
+        <i class="fas fa-plus"></i> Add Read Access
+      </button>
+
+      <h3><i class="fas fa-arrow-up"></i> Requested Write Access</h3>
+      <div id="writeAccessList"></div>
+      <button type="button" class="small-btn" onclick="addWriteAccessObject()">
+        <i class="fas fa-plus"></i> Add Write Access
+      </button>
+
+      <h3><i class="fas fa-lock"></i> Desired Access Level</h3>
+      <div class="form-group">
+        <label for="desiredAccessLevel"><i class="fas fa-star"></i> Desired Access Level</label>
+        <select id="desiredAccessLevel">
+          <option value="">-- Select Access Level --</option>
+          <option value="READ">READ</option>
+          <option value="LOW">LOW</option>
+          <option value="HIGH">HIGH</option>
+          <option value="PARTICIPANT">PARTICIPANT</option>
+          <option value="None">None</option>
+        </select>
+      </div>
+
+      <div class="button-group">
+        <button id="submitNegotiationBtn" onclick="submitNegotiationRequest()">
+          <i class="fas fa-check-circle"></i> Submit Negotiation Request
+        </button>
+      </div>
+    </div>
+
+    <!-- ENDPOINT CONNECTION FORM -->
+    <div id="endpointSection" class="endpoint-section">
+      <h2><i class="fas fa-network-wired"></i> Endpoint Connection</h2>
+
+      <div class="info-box">
+        Topics below are auto-filled from the negotiation response endpoint.connection_config:
+        measurement_topic, request_topic, setpoint_topic.
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="measurementTopic"><i class="fas fa-rss"></i> measurement_topic (subscribe)</label>
+          <input type="text" id="measurementTopic" />
+        </div>
+        <div class="form-group">
+          <label for="requestTopic"><i class="fas fa-reply"></i> request_topic (send + reply)</label>
+          <input type="text" id="requestTopic" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="setpointTopic"><i class="fas fa-sliders-h"></i> setpoint_topic (send)</label>
+        <input type="text" id="setpointTopic" />
+      </div>
+
+      <h3>1) Subscribed measurements (live)</h3>
+      <textarea id="measurementLog" class="big-textarea" readonly placeholder="Messages from measurement_topic appear here..."></textarea>
+
+      <h3>2) Request/Response (JSON)</h3>
+      <textarea id="requestJson" class="big-textarea" placeholder='{"example":"request"}'></textarea>
+      <div class="button-group">
+        <button id="sendRequestBtn" onclick="sendRequestMessage()">
+          <i class="fas fa-paper-plane"></i> Send Request
+        </button>
+      </div>
+      <textarea id="requestResponseLog" class="big-textarea" readonly placeholder="Responses appear here..."></textarea>
+
+      <h3>3) Setpoint (JSON)</h3>
+      <textarea id="setpointJson" class="big-textarea" placeholder='{"example":"setpoint"}'></textarea>
+      <div class="button-group">
+        <button id="sendSetpointBtn" onclick="sendSetpointMessage()">
+          <i class="fas fa-bolt"></i> Send Setpoint
+        </button>
+      </div>
+    </div>
+
+    <pre id="output" style="display:none;"></pre>
+  </div>
+</div>
+
+<script>
+  let stompClient = null;
+  let currentSessionId = null;
+
+  let measurementSub = null;
+  let requestReplySub = null;
+
+  const REGISTER_DEST = 'goss.gridappsd.portal.register';
+  const REGISTER_REPLY = 'goss.gridappsd.portal.register.reply';
+
+  const NEGOTIATE_DEST = 'goss.gridappsd.portal.negotiate';
+  const NEGOTIATE_REPLY = 'goss.gridappsd.portal.negotiate.reply';
+
+  const MEASUREMENT_FLUSH_MS = 250;          // tune: 100–1000ms
+  const MEASUREMENT_MAX_CHARS = 200000;      // tune: keep last N chars to avoid huge DOM work
+
+  let measurementBuffer = [];
+  let measurementFlushTimer = null;
+
+  function enqueueMeasurementText(text) {
+    measurementBuffer.push(text);
+
+    if (measurementFlushTimer) return;
+    measurementFlushTimer = setTimeout(() => {
+      flushMeasurementBuffer();
+      measurementFlushTimer = null;
+    }, MEASUREMENT_FLUSH_MS);
+  }
+
+  function flushMeasurementBuffer() {
+    const el = document.getElementById('measurementLog');
+    if (!el) return;
+    if (measurementBuffer.length === 0) return;
+
+    // Append in one shot (much cheaper than many small appends)
+    const chunk = measurementBuffer.join("\n");
+    measurementBuffer = [];
+
+    el.value += (el.value ? "\n" : "") + chunk;
+
+    // Keep textarea from growing forever (performance killer)
+    if (el.value.length > MEASUREMENT_MAX_CHARS) {
+      el.value = el.value.slice(el.value.length - MEASUREMENT_MAX_CHARS);
+    }
+
+    el.scrollTop = el.scrollHeight;
+  }
+
+  const REQUEST_MAX_CHARS = 200000;
+
+  function appendRequestLog(text) {
+    const el = document.getElementById('requestResponseLog');
+    if (!el) return;
+
+    el.value += (el.value ? "\n" : "") + text;
+
+    if (el.value.length > REQUEST_MAX_CHARS) {
+      el.value = el.value.slice(el.value.length - REQUEST_MAX_CHARS);
+    }
+
+    el.scrollTop = el.scrollHeight;
+  }
+
+  // If your endpoint uses different broker/credentials, you can later create a *second* STOMP client.
+  // For now, we keep one client and subscribe/publish to the endpoint topics on the same broker connection.
+
+  function showNegotiationUI() {
+    const reg = document.getElementById('registrationSection');
+    const nego = document.getElementById('negotiationSection');
+    if (reg) reg.style.display = 'none';
+    if (nego) nego.classList.add('active');
+  }
+
+  function showEndpointUI() {
+    const nego = document.getElementById('negotiationSection');
+    const endpoint = document.getElementById('endpointSection');
+    if (nego) nego.classList.remove('active');
+    if (endpoint) endpoint.classList.add('active');
+  }
+
+  function publishMessage() {
+    const entityId = document.getElementById('entityId').value;
+    const entityType = document.getElementById('entityType').value;
+    const metadataText = document.getElementById('metadata').value;
+
+    if (!entityId.trim()) return showStatus('Please enter entity ID', 'error');
+    if (!entityType) return showStatus('Please select entity type', 'error');
+
+    let metadata = {};
+    try {
+      if (metadataText.trim()) metadata = JSON.parse(metadataText);
+    } catch (e) {
+      return showStatus('Invalid JSON in metadata: ' + e.message, 'error');
+    }
+
+    const registrationRequest = {
+      requesting_entity: {
+        entity_id: entityId,
+        type: entityType,
+        metadata: metadata
+      }
+    };
+
+    connectAndRegister(registrationRequest);
+  }
+
+  function connectAndRegister(registrationRequest) {
+    const publishBtn = document.getElementById('publishBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    publishBtn.disabled = true;
+
+    stompClient = new StompJs.Client({
+      // TODO: if you want these configurable again, add inputs back
+      brokerURL: "ws://localhost:61614",
+      connectHeaders: { login: "system", passcode: "manager" },
+      debug: (str) => console.log(str),
+      reconnectDelay: 5000,
+      heartbeatIncoming: 0,
+      heartbeatOutgoing: 0,
+
+      onConnect: function() {
+        closeBtn.disabled = false;
+
+        stompClient.subscribe(REGISTER_REPLY, function(msg) {
+          handleRegistrationResponse(msg.body);
+        });
+
+        stompClient.subscribe(NEGOTIATE_REPLY, function(msg) {
+          handleNegotiationResponse(msg.body);
+        });
+
+        stompClient.publish({
+          destination: REGISTER_DEST,
+          headers: { 'reply-to': REGISTER_REPLY },
+          body: JSON.stringify(registrationRequest)
+        });
+
+        showStatus('Registration request sent.', 'success');
+        setOutput('REGISTRATION REQUEST', registrationRequest);
+      }
+    });
+
+    stompClient.activate();
+  }
+
+  function handleRegistrationResponse(body) {
+    const parsed = safeJsonParse(body);
+    setOutput('REGISTRATION RESPONSE', parsed);
+
+    const approved = isApproved(parsed, body);
+    const sessionId = getSessionId(parsed);
+
+    if (!approved) {
+      showStatus('Registration response received (not approved).', 'error');
+      return;
+    }
+    if (!sessionId) {
+      showStatus('Approved received but session_id not found.', 'error');
+      return;
+    }
+
+    currentSessionId = sessionId;
+    document.getElementById('sessionId').value = sessionId;
+
+    // Show negotiation and seed default access objects
+    showNegotiationUI();
+    initializeDefaultAccessObjects();
+
+    showStatus('Registration approved. Fill negotiation request and submit.', 'success');
+  }
+
+  function initializeDefaultAccessObjects() {
+    // Only seed once (avoid duplicating if registration response arrives again)
+    if (document.querySelector('#readAccessList .access-item') || document.querySelector('#writeAccessList .access-item')) return;
+
+    addReadAccessObject('LinearShuntCompensator', ['mRID', 'name', 'bPerSection', 'sections'], ['sections']);
+    addReadAccessObject('TapChanger', ['mRID', 'name', 'step'], ['step']);
+    addWriteAccessObject('TapChanger', [], ['step']);
+  }
+
+  function addReadAccessObject(objectClass = '', fields = [], measurements = []) {
+    addAccessObject('readAccessList', 'read', false, objectClass, fields, measurements);
+  }
+
+  function addWriteAccessObject(objectClass = '', fields = [], measurements = []) {
+    addAccessObject('writeAccessList', 'write', true, objectClass, fields, measurements);
+  }
+
+  function addAccessObject(containerId, prefix, isWrite, objectClass, fields, measurements) {
+    const container = document.getElementById(containerId);
+    const itemId = prefix + '-' + Date.now() + '-' + Math.floor(Math.random()*10000);
+
+    const item = document.createElement('div');
+    item.className = 'access-item' + (isWrite ? ' write-access' : '');
+    item.id = itemId;
+
+    item.innerHTML = `
+      <div class="access-item-header">
+        <strong>${isWrite ? 'Write' : 'Read'} Access Object</strong>
+        <button type="button" class="remove-btn" onclick="document.getElementById('${itemId}').remove()">
+          <i class="fas fa-trash"></i> Remove
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label><i class="fas fa-cube"></i> Object Class</label>
+        <input type="text" class="object-class" placeholder="TapChanger" value="${escapeHtml(objectClass)}" />
+      </div>
+
+      <div class="form-group">
+        <label><i class="fas fa-list"></i> Fields (comma-separated)</label>
+        <input type="text" class="fields-input" placeholder="mRID, name" value="${escapeHtml(fields.join(', '))}" />
+      </div>
+
+      <div class="form-group">
+        <label><i class="fas fa-chart-line"></i> Measurements (comma-separated)</label>
+        <input type="text" class="measurements-input" placeholder="step" value="${escapeHtml(measurements.join(', '))}" />
+      </div>
+    `;
+
+    container.appendChild(item);
+  }
+
+  function submitNegotiationRequest() {
+    if (!currentSessionId) return showStatus('Session ID missing. Register first.', 'error');
+
+    const requestedReadAccess = readAccessFromUI('readAccessList');
+    const requestedWriteAccess = readAccessFromUI('writeAccessList');
+
+    const desiredAccessLevelValue = document.getElementById('desiredAccessLevel').value;
+
+    const negotiationRequest = {
+      session_id: String(currentSessionId),
+      requested_read_access: requestedReadAccess,
+      requested_write_access: requestedWriteAccess,
+      desired_access_level: desiredAccessLevelValue ? { level: desiredAccessLevelValue } : {},
+      offered_read_access: [],
+      offered_write_access: [],
+      offered_access_level: null
+    };
+
+    setOutput('NEGOTIATION REQUEST', negotiationRequest);
+
+    stompClient.publish({
+      destination: NEGOTIATE_DEST,
+      headers: { 'reply-to': NEGOTIATE_REPLY },
+      body: JSON.stringify(negotiationRequest)
+    });
+
+    showStatus('Negotiation request sent.', 'success');
+  }
+
+  function readAccessFromUI(containerId) {
+    const container = document.getElementById(containerId);
+    const items = Array.from(container.querySelectorAll('.access-item'));
+
+    return items.map(item => {
+      const objectClass = item.querySelector('.object-class').value.trim();
+      const fields = item.querySelector('.fields-input').value.split(',').map(s => s.trim()).filter(Boolean);
+      const measurements = item.querySelector('.measurements-input').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      return {
+        object_class: objectClass,
+        fields: fields,
+        measurements: measurements
+      };
+    }).filter(x => x.object_class);
+  }
+
+  function handleNegotiationResponse(body) {
+    // Your example response uses single quotes in the question,
+    // but real messages should be valid JSON with double quotes.
+    const parsed = safeJsonParse(body);
+    setOutput('NEGOTIATION RESPONSE', parsed);
+
+    const status = (parsed && typeof parsed === 'object' && parsed.status) ? String(parsed.status).toUpperCase() : '';
+    const approved = status === 'APPROVED' || isApproved(parsed, body);
+
+    if (!approved) {
+      showStatus('Negotiation response received (not approved).', 'error');
+      return;
+    }
+
+    // Pull endpoint topics from: endpoint.connection_config.{measurement_topic, request_topic, setpoint_topic}
+    const cfg = parsed?.endpoint?.connection_config;
+    const measurementTopic = cfg?.measurement_topic;
+    const requestTopic = cfg?.request_topic;
+    const setpointTopic = cfg?.setpoint_topic;
+
+    if (!measurementTopic || !requestTopic || !setpointTopic) {
+      showStatus('Negotiation approved, but endpoint topics not found in response.endpoint.connection_config.', 'error');
+      return;
+    }
+
+    // Fill endpoint UI fields
+    document.getElementById('measurementTopic').value = measurementTopic;
+    document.getElementById('requestTopic').value = requestTopic;
+    document.getElementById('setpointTopic').value = setpointTopic;
+
+    // Hide negotiation, show endpoint UI
+    showEndpointUI();
+
+    // Subscribe to measurements immediately
+    activateMeasurementSubscription(measurementTopic);
+
+    showStatus('Negotiation approved! Endpoint connection UI is ready.', 'success');
+  }
+
+  function activateMeasurementSubscription(measurementTopic) {
+    if (!stompClient || !stompClient.connected) {
+      showStatus('Not connected. Cannot subscribe to measurement_topic.', 'error');
+      return;
+    }
+
+    if (measurementSub) {
+      try { measurementSub.unsubscribe(); } catch (e) {}
+      measurementSub = null;
+    }
+
+    measurementSub = stompClient.subscribe(measurementTopic, function(msg) {
+      enqueueMeasurementText(msg.body);
+    });
+  
+  }
+
+  function sendRequestMessage() {
+    if (!stompClient || !stompClient.connected) return showStatus('Not connected.', 'error');
+
+    const requestTopic = document.getElementById('requestTopic').value.trim();
+    const jsonText = document.getElementById('requestJson').value;
+
+    if (!requestTopic) return showStatus('request_topic is empty.', 'error');
+
+    let payload;
+    try { payload = jsonText.trim() ? JSON.parse(jsonText) : {}; }
+    catch (e) { return showStatus('Invalid JSON in Request box: ' + e.message, 'error'); }
+
+    // Many systems use a fixed reply destination or a temp-queue.
+    // If your endpoint specifies a reply topic, use that instead.
+    const timestamp = Date.now();
+    const replyDest = requestTopic + ".reply."+timestamp;
+
+    //if (requestReplySub) {
+    //  try { requestReplySub.unsubscribe(); } catch (e) {}
+    //  requestReplySub = null;
+    //}
+
+    requestReplySub = stompClient.subscribe(replyDest, function(msg) {
+      appendRequestLog("RECEIVED:\n" + msg.body + "\n---");
+    });
+
+    stompClient.publish({
+      destination: requestTopic,
+      headers: { 'reply-to': replyDest },
+      body: JSON.stringify(payload)
+    });
+
+    appendRequestLog('requestResponseLog', "SENT:\n" + JSON.stringify(payload, null, 2) + "\n---");
+    showStatus('Request message sent.', 'success');
+  }
+
+  function sendSetpointMessage() {
+    if (!stompClient || !stompClient.connected) return showStatus('Not connected.', 'error');
+
+    const setpointTopic = document.getElementById('setpointTopic').value.trim();
+    const jsonText = document.getElementById('setpointJson').value;
+
+    if (!setpointTopic) return showStatus('setpoint_topic is empty.', 'error');
+
+    let payload;
+    try { payload = jsonText.trim() ? JSON.parse(jsonText) : {}; }
+    catch (e) { return showStatus('Invalid JSON in Setpoint box: ' + e.message, 'error'); }
+
+    stompClient.publish({
+      destination: setpointTopic,
+      body: JSON.stringify(payload)
+    });
+
+    showStatus('Setpoint message sent.', 'success');
+  }
+
+  function appendToTextarea(id, text) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value += (el.value ? "\n" : "") + text;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function isApproved(parsed, rawBody) {
+    try {
+      if (parsed && typeof parsed === 'object') {
+        if (parsed.approved === true) return true;
+        if (parsed.status && String(parsed.status).toLowerCase() === 'approved') return true;
+        if (parsed.registration_status && String(parsed.registration_status).toLowerCase() === 'approved') return true;
+        if (parsed.response && (parsed.response.approved === true || String(parsed.response.status || '').toLowerCase() === 'approved')) return true;
+        if (parsed.data && (parsed.data.approved === true || String(parsed.data.status || '').toLowerCase() === 'approved')) return true;
+      }
+    } catch (e) {}
+    return typeof rawBody === 'string' && rawBody.toLowerCase().includes('approved');
+  }
+
+  function getSessionId(parsed) {
+    if (!parsed || typeof parsed !== 'object') return null;
+    return parsed.session_id
+      || (parsed.response && parsed.response.session_id)
+      || (parsed.data && parsed.data.session_id)
+      || null;
+  }
+
+  function safeJsonParse(body) {
+    try { return JSON.parse(body); } catch (e) { return body; }
+  }
+
+  function setOutput(title, data) {
+    const out = document.getElementById('output');
+    out.style.display = 'block';
+    out.textContent = title + ":\n" + (typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+  }
+
+  function closeConnection() {
+    if (stompClient && stompClient.connected) {
+      stompClient.deactivate();
+      document.getElementById('publishBtn').disabled = false;
+      document.getElementById('closeBtn').disabled = true;
+      showStatus('Disconnected', 'success');
+    }
+  }
+
+  function showStatus(message, type) {
+    const statusEl = document.getElementById('status');
+    statusEl.textContent = message;
+    statusEl.className = 'status ' + type;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+</script>
+</body>
+</html>

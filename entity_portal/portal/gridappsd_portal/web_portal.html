@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="GridAPPSD Entity Registration Portal">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GridAPPSD Entity Registration Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 0;
+            margin-bottom: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .header-top {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 30px 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 4px;
+        }
+
+        .header-text h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .header-text p {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .header-bottom {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 20px;
+            color: #1e3c72;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #2a5298;
+            font-weight: 600;
+        }
+
+        h2:first-child {
+            margin-top: 0;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .section-title i {
+            color: #2a5298;
+            font-size: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1e3c72;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #2a5298;
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.1);
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        #publishBtn {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+        }
+
+        #publishBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(42, 82, 152, 0.3);
+        }
+
+        #publishBtn:disabled {
+            background: linear-gradient(135deg, #ccc 0%, #999 100%);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #closeBtn {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        #closeBtn:hover:not(:disabled) {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.3);
+        }
+
+        #closeBtn:disabled {
+            background-color: #e9ecef;
+            color: #6c757d;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 6px;
+            display: none;
+            border-left: 5px solid;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+            display: block;
+        }
+
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+            display: block;
+        }
+
+        .info-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #2a5298;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            font-size: 13px;
+            color: #495057;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #1e3c72;
+        }
+
+        footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header-top {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .container {
+                padding: 24px;
+            }
+
+            h2 {
+                font-size: 18px;
+            }
+        }
+
+        .hidden-section {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <div class="logo-section">
+                <div class="logo">
+                    <img src="https://avatars.githubusercontent.com/u/23344981?s=200&v=4" alt="GridAPPSD Logo">
+                </div>
+                <div class="header-text">
+                    <h1>GridAPPSD Entity Portal</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="container">
+            <div class="info-box">
+                <strong><i class="fas fa-shield-alt"></i> Secure Registration</strong><br>
+                Register your entity with the GridAPPSD network. Provide accurate information about your entity type and metadata.
+            </div>
+
+            <div class="hidden-section">
+                <h2><i class="fas fa-server"></i> Connection Settings</h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="brokerUrl"><i class="fas fa-link"></i> Broker URL</label>
+                        <input type="text" id="brokerUrl" value="ws://localhost:61614" placeholder="ws://localhost:61814">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="username" placeholder="system" value="system">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" placeholder="••••••••" value="manager">
+                </div>
+            </div>
+
+            <h2><i class="fas fa-info-circle"></i> Entity Information</h2>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="entityId"><i class="fas fa-tag"></i> Entity ID</label>
+                    <input type="text" id="entityId" placeholder="test-entity-001">
+                </div>
+
+                <div class="form-group">
+                    <label for="entityType"><i class="fas fa-cube"></i> Entity Type</label>
+                    <select id="entityType">
+                        <option value="">-- Select Entity Type --</option>
+                        <option value="DERA">DERA (Distributed Energy Resource Aggregator)</option>
+                        <option value="DSO">DSO (Distribution System Operator)</option>
+                        <option value="DERO">DERO (Distributed Energy Resource Operator)</option>
+                        <option value="TSO">TSO (Transmission System Operator)</option>
+                        <option value="ISO">ISO (Independent System Operator)</option>
+                        <option value="RTO">RTO (Regional Transmission Operator)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="metadata"><i class="fas fa-database"></i> Metadata (JSON, Optional)</label>
+                <textarea id="metadata" placeholder='{"location": "grid-zone-1", "capacity_mw": 100, "contact": "operator@entity.com"}'></textarea>
+            </div>
+
+            <div class="button-group">
+                <button id="publishBtn" onclick="publishMessage()">
+                    <i class="fas fa-paper-plane"></i> Publish Register Message
+                </button>
+                <button id="closeBtn" onclick="closeConnection()" disabled>
+                    <i class="fas fa-plug"></i> Disconnect
+                </button>
+            </div>
+
+            <div id="status" class="status"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 GridAPPSD | Smart Grid Advanced Power System Simulation & Design</p>
+        <p style="font-size: 11px; margin-top: 8px; opacity: 0.7;">Entity Registration Portal v1.0</p>
+    </footer>
+
+    <script>
+        let stompClient = null;
+
+        function publishMessage() {
+            const brokerUrl = document.getElementById('brokerUrl').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const entityId = document.getElementById('entityId').value;
+            const entityType = document.getElementById('entityType').value;
+            const metadataText = document.getElementById('metadata').value;
+
+            // Validation
+            if (!brokerUrl.trim()) {
+                showStatus('Please enter broker URL', 'error');
+                return;
+            }
+            if (!entityId.trim()) {
+                showStatus('Please enter entity ID', 'error');
+                return;
+            }
+            if (!entityType) {
+                showStatus('Please select entity type', 'error');
+                return;
+            }
+
+            try {
+                // Parse metadata if provided
+                let metadata = {};
+                if (metadataText.trim()) {
+                    metadata = JSON.parse(metadataText);
+                }
+
+                // Build EntityInfo object
+                const entityInfo = {
+                    entity_id: entityId,
+                    type: entityType,
+                    metadata: metadata
+                };
+
+                // Build RegistrationRequest
+                const registrationRequest = {
+                    requesting_entity: entityInfo
+                };
+
+                connectAndPublish(brokerUrl, username, password, registrationRequest);
+            } catch (e) {
+                showStatus('Invalid JSON in metadata: ' + e.message, 'error');
+            }
+        }
+
+        function connectAndPublish(brokerUrl, username, password, message) {
+            stompClient = new StompJs.Client({
+                brokerURL: brokerUrl,
+                connectHeaders: {
+                    login: username,
+                    passcode: password
+                },
+                debug: function(str) {
+                    console.log(str);
+                },
+                onConnect: function(frame) {
+                    console.log('Connected: ' + frame);
+                    
+                    const replyTo = 'goss.gridappsd.portal.register.reply';
+                    
+                    // Subscribe to reply queue
+                    stompClient.subscribe(replyTo, function(message) {
+                        showStatus('Response received: ' + message.body, 'success');
+                        console.log('Registration response:', message.body);
+                    });
+                    
+                    const destination = 'goss.gridappsd.portal.register';
+                    
+                    stompClient.publish({
+                        destination: destination,
+                        headers: {
+                            'reply-to': replyTo
+                        },
+                        body: JSON.stringify(message)
+                    });
+
+                    showStatus('Message published successfully to ' + destination, 'success');
+                    document.getElementById('publishBtn').disabled = false;
+                    document.getElementById('closeBtn').disabled = false;
+                },
+                reconnectDelay: 5000,
+                heartbeatIncoming: 4000,
+                heartbeatOutgoing: 4000
+            });
+
+            stompClient.onStompError = function(frame) {
+                console.error('Broker reported error: ' + frame.headers['message']);
+                console.error('Additional details: ' + frame.body);
+                showStatus('Connection error: ' + frame.headers['message'], 'error');
+                document.getElementById('publishBtn').disabled = false;
+            };
+
+            document.getElementById('publishBtn').disabled = true;
+            stompClient.activate();
+        }
+
+        function closeConnection() {
+            if (stompClient && stompClient.connected) {
+                stompClient.deactivate();
+                document.getElementById('publishBtn').disabled = false;
+                document.getElementById('closeBtn').disabled = true;
+                showStatus('Disconnected', 'success');
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = 'status ' + type;
+        }
+    </script>
+</body>
+</html>

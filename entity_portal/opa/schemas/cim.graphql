@@ -1,0 +1,42 @@
+# CIM GraphQL Schema — used by OPA for AST-based query validation
+# This schema defines what external users can query. OPA parses incoming
+# GraphQL queries against this schema to extract queried fields.
+#
+# Note: PowerElectronicsUnit subtypes (PhotovoltaicUnit, BatteryUnit) are
+# accessed via the PowerElectronicsConnection.powerElectronicsUnits relation.
+# maxP/minP live on the unit, not the connection.
+
+type PowerElectronicsConnection {
+  mRID: ID!
+  name: String
+  p: Float
+  q: Float
+  ratedS: Float
+  ratedU: Float
+  maxIFault: Float
+  powerElectronicsUnits: [PowerElectronicsUnit!]
+}
+
+type PowerElectronicsUnit {
+  mRID: ID!
+  name: String
+  maxP: Float
+  minP: Float
+  unitType: String
+}
+
+type CapacitySummary {
+  totalMaxP: Float
+  totalRatedS: Float
+  deviceCount: Int
+  unitCount: Int
+}
+
+schema {
+  query: Query
+}
+
+type Query {
+  powerElectronicsConnections: [PowerElectronicsConnection!]!
+  capacitySummary: CapacitySummary!
+}

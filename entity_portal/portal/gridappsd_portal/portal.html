@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GridAPPSD Entity Registration Portal</title>
+    <script type="importmap">
+  {
+    "imports": {
+      "@stomp/stompjs": "https://ga.jspm.io/npm:@stomp/stompjs@7.0.0/esm6/index.js"
+    }
+  }
+</script>
+<script
+  async
+  src="https://ga.jspm.io/npm:es-module-shims@1.5.1/dist/es-module-shims.js"
+  crossorigin="anonymous"
+></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        .connection-status {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            background-color: #e2e3e5;
+        }
+        .connected {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GridAPPSD Entity Registration</h1>
+        
+        <div id="connectionStatus" class="connection-status disconnected">
+            Status: <span id="statusText">Disconnected</span>
+        </div>
+        
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="entityId">Entity ID:</label>
+                <input type="text" id="entityId" required placeholder="e.g., sensor_001">
+            </div>
+            
+            <div class="form-group">
+                <label for="entityType">Entity Type:</label>
+                <input type="text" id="entityType" required placeholder="e.g., sensor, device">
+            </div>
+            
+            <div class="form-group">
+                <label for="feederId">Feeder ID:</label>
+                <input type="text" id="feederId" required placeholder="e.g., feeder_123">
+            </div>
+            
+            <div class="form-group">
+                <label for="metadata">Additional Metadata (JSON):</label>
+                <textarea id="metadata" rows="4" placeholder='{"location": "substation_A"}'></textarea>
+            </div>
+            
+            <button type="submit">Submit Registration</button>
+        </form>
+        
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        const BROKER_URL = 'ws://localhost:61614'; // ActiveMQ WebSocket endpoint
+        const DESTINATION = 'goss.gridappsd.portal.register';
+        
+        let stompClient = null;
+
+        function connect() {
+            const socket = new SockJS(BROKER_URL);
+            stompClient = Stomp.over(socket);
+            
+            stompClient.connect({}, 
+                () => {
+                    onConnected();
+                },
+                (error) => {
+                    onError(error);
+                }
+            );
+        }
+
+        function onConnected() {
+            updateStatus('Connected', 'success');
+            document.getElementById('statusText').textContent = 'Connected';
+            document.getElementById('connectionStatus').classList.remove('disconnected');
+            document.getElementById('connectionStatus').classList.add('connected');
+        }
+
+        function onError(error) {
+            console.error('STOMP error:', error);
+            updateStatus('Connection failed: ' + error, 'error');
+            document.getElementById('statusText').textContent = 'Disconnected';
+            document.getElementById('connectionStatus').classList.add('disconnected');
+            document.getElementById('connectionStatus').classList.remove('connected');
+        }
+
+        function publishRegistration(event) {
+            event.preventDefault();
+            
+            if (!stompClient || !stompClient.connected) {
+                updateStatus('Not connected to message broker', 'error');
+                return;
+            }
+
+            const registrationRequest = {
+                entity_id: document.getElementById('entityId').value,
+                entity_type: document.getElementById('entityType').value,
+                feeder_id: document.getElementById('feederId').value,
+                metadata: document.getElementById('metadata').value ? 
+                    JSON.parse(document.getElementById('metadata').value) : {}
+            };
+
+            stompClient.send(DESTINATION, {}, JSON.stringify(registrationRequest));
+            
+            updateStatus('Registration request sent successfully', 'success');
+            document.getElementById('registrationForm').reset();
+        }
+
+        function updateStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+        }
+
+        // Connect on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            connect();
+            document.getElementById('registrationForm').addEventListener('submit', publishRegistration);
+        });
+
+        // Reconnect if connection is lost
+        window.addEventListener('beforeunload', () => {
+            if (stompClient && stompClient.connected) {
+                stompClient.disconnect();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+    "sharing_agreement": {
+        "agreement_id": "DSO_DERA_agreement_001",
+        "agreement_name": "DERA Data Sharing Agreement",
+        "local_entity": "DSO_Local",
+        "external_entity": "DERA_External",
+        "effective_date": "2026-01-01",
+        "expiration_date": "2026-12-31",
+        "description": "Data sharing agreement for ShuntCompensator and TapChanger transactions between local and external entity",
+        "pcc": [{"object_class":"ConnectivityNode","mRID":"d834035d-44c2-4057-a19d-16f141c502dc"}],
+        "allowed_transactions": {
+            "READ": {
+            "from_entity": "DSO_Local",
+            "to_entity": "DERA_External",
+            "transactions": [
+                {"object_class":"LinearShuntCompensator","fields": ["mRID", "name", "bPerSection","sections"],"measurements": []},
+                {"object_class":"TapChanger","fields": [],"measurements": []},
+                {"object_class":"RatioTapChanger","fields": [],"measurements": []},
+                {"object_class":"PhaseTapChanger","fields": [],"measurements": []}
+                ]
+            },
+            "WRITE": {
+                "from_entity": "DERA_External",
+                "to_entity": "DSO_Local",
+                "deconfliction_level": "HIGH",
+                "transactions": [
+                    {"object_class":"LinearShuntCompensator","fields": ["sections"],"measurements": []},
+                    {"object_class":"TapChanger","fields": ["step"],"measurements": []}
+                ]
+            }
+        }
+    }
+}

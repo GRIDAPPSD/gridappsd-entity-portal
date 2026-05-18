@@ -1,0 +1,40 @@
+{
+    "sharing_agreements": {
+        "tso_a": {
+            "PowerElectronicsConnection": {
+                "allowed_fields": ["mRID", "name", "ratedS", "ratedU"],
+                "allowed_queries": ["powerElectronicsConnections", "capacitySummary"],
+                "aggregation_required": true,
+                "min_group_size": 3,
+                "precision": {
+                    "ratedS": 10000
+                }
+            },
+            "PowerElectronicsUnit": {
+                "allowed_fields": ["mRID", "name", "maxP", "unitType"],
+                "allowed_queries": ["powerElectronicsConnections", "capacitySummary"],
+                "aggregation_required": true,
+                "min_group_size": 3,
+                "precision": {
+                    "maxP": 10000
+                }
+            }
+        },
+        "microgrid_owner_b": {
+            "PowerElectronicsConnection": {
+                "allowed_fields": ["mRID", "name", "p", "q", "ratedS", "ratedU", "maxIFault"],
+                "allowed_queries": ["powerElectronicsConnections", "capacitySummary"],
+                "aggregation_required": false,
+                "min_group_size": 0,
+                "precision": {}
+            },
+            "PowerElectronicsUnit": {
+                "allowed_fields": ["mRID", "name", "maxP", "minP", "unitType"],
+                "allowed_queries": ["powerElectronicsConnections", "capacitySummary"],
+                "aggregation_required": false,
+                "min_group_size": 0,
+                "precision": {}
+            }
+        }
+    }
+}

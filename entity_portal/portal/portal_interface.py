@@ -30,13 +30,13 @@ class EntityPortalInterface(FeederAgent):
         feeder_dict: dict[str, Any] | None = None,
         simulation_id: str | None = None
     ):
-        super().__init__(
+        '''super().__init__(
             upstream_message_bus_def,
             downstream_message_bus_def,
             agent_config,
             feeder_dict,
             simulation_id
-        )
+        )'''
         self.entity_id: str = agent_config["entity_id"]
         
 

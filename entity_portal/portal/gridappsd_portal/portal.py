@@ -85,6 +85,7 @@ class EntityPortalCoordAgent(EntityPortalInterface):
         #TODO: User different ports for protal connection 
         self.gapps = GridAPPSD()
         self.subscribe_to_portal_requests()
+        self.subscribe_to_portal_message()
         
 
         _log.info(
@@ -93,10 +94,20 @@ class EntityPortalCoordAgent(EntityPortalInterface):
             downstream_message_bus_def.id
             )
 
+    def subscribe_to_portal_message(self):
+        self.gapps.subscribe(f"goss.gridappsd.portal.{self.entity_id}", self.on_portal_message)
+
     def subscribe_to_portal_requests(self):
         self.gapps.subscribe("goss.gridappsd.portal.register", self.on_portal_request)
         self.gapps.subscribe("goss.gridappsd.portal.negotiate", self.on_portal_request)
         self.gapps.subscribe("goss.gridappsd.portal.query", self.on_portal_request)
+
+    def on_portal_message(self, headers, message):
+        #print("Received portal message: headers=%s, message=%s", headers, message)
+        print(f"Sending message on topic goss.gridappsd.app.{self.entity_id}")
+        destination = f"goss.gridappsd.app.{self.entity_id}"
+        self.gapps.send(destination, message)
+
         
     def on_portal_request(self, headers, message):
         #TODO: validate entity relationship

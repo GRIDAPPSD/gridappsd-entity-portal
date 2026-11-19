@@ -24,13 +24,14 @@ _log = logging.getLogger(__name__)
 
 
 #os.environ["GRIDAPPSD_ADDRESS"] = 'host.docker.internal'
-os.environ["GRIDAPPSD_ADDRESS"] = 'gridappsd'
+os.environ["GRIDAPPSD_ADDRESS"] = 'localhost'
 os.environ["GRIDAPPSD_PORT"] = '61613'
 os.environ["GRIDAPPSD_USER"] = 'system'
 os.environ["GRIDAPPSD_PASSWORD"] = 'manager'
 os.environ['CIMG_CIM_PROFILE'] = 'cimhub_2023'
 #os.environ['CIMG_URL'] = 'http://host.docker.internal:8889/bigdata/namespace/kb/sparql'
-os.environ['CIMG_URL'] = 'http://blazegraph:8080/bigdata/namespace/kb/sparql'
+#os.environ['CIMG_URL'] = 'http://blazegraph:8080/bigdata/namespace/kb/sparql'
+os.environ['CIMG_URL'] = 'http://localhost:8889/bigdata/namespace/kb/sparql'
 os.environ['CIMG_IEC61970_301'] = '8'
 os.environ['TOPO_FILE'] = 'ieee123_topo.json'
 os.environ["CIMG_HOST"] = 'gridappsd'
@@ -41,13 +42,13 @@ def main(simulation_id: str):
 
     
     # --- Configuration from environment ---
-    entity_id = os.environ.get("ENTITY_ID", "tso_a")
-    feeder_mrid = None
+    entity_id = os.environ.get("ENTITY_ID", "AGG")
+    feeder_mrid = "c1c3e687-6ffd-c753-582b-632a27e28507"
 
     # Optional: load topology dict from file for dev/testing
     topo_file = os.environ.get("TOPO_FILE", "")
     feeder_dict = None
-    if topo_file and Path(topo_file).exists():
+    '''if topo_file and Path(topo_file).exists():
         _log.info("Loading topology from file: %s", topo_file)
         with open(topo_file) as f:
             topo = json.load(f)
@@ -62,7 +63,7 @@ def main(simulation_id: str):
         elif "data" in topo:
             feeder_dict = topo["data"]
         else:
-            feeder_dict = topo
+            feeder_dict = topo'''
 
     if not feeder_mrid:
         raise ValueError("FEEDER_MRID must be set (or loaded from TOPO_FILE)")
@@ -107,7 +108,7 @@ def main(simulation_id: str):
 
     #print(agent.feeder_area.graph)
 
-    for switch_area in agent.agent_area_dict["SwitchAreas"]:
+    '''for switch_area in agent.agent_area_dict["SwitchAreas"]:
         #print(str(switch_area["@id"]))
         switch_area_message_bus_def = get_message_bus_definition(str(switch_area["@id"]))
         print("Creating switch area portal agent " + str(switch_area["@id"]))
@@ -121,7 +122,7 @@ def main(simulation_id: str):
             agent_config,
             switch_area_dict=switch_area,
             simulation_id=simulation_id
-        )
+        )'''
 
     # Keep main thread alive
     try:
